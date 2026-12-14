@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAZALI. — Retseplar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#" data-page="home">
+        <strong>MAZALI.</strong>
+        <small>Har kuni yangi ilhom. Oson va mazali.</small>
+      </a>
+      <nav class="nav">
+        <a href="#" data-page="home">Bosh sahifa</a>
+        <a href="#" data-page="recipes">Retsept izlash</a>
+        <a href="#" data-page="saved">Saqlangan</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="login" id="open-login">Kirish</button>
+        <button class="primary small" id="open-register">Ro‘yxatdan o‘tish</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page active" id="home">
+      <div class="container">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">OSON RETSEPTLAR · HAR KUNI YANGI ILHOM</span>
+            <h1>Bugun nima<br>tayyorlaymiz?</h1>
+            <p>Uyda bor masalliglardan boshlang. Mazali taom uchun<br>murakkab retsept shart emas.</p>
+            <form class="search">
+              <span class="search-icon"></span>
+              <input aria-label="Retsept qidirish" placeholder="Retsept yoki masalliq izlash">
+              <button type="submit">Izlash</button>
+            </form>
+            <div class="chips">
+              <button class="chip active">Barchasi</button>
+              <button class="chip">Nonushta</button>
+              <button class="chip">Tushlik</button>
+            </div>
+          </div>
+          <div class="hero-image">
+            <img src="assets/chicken-tacos.jpg" alt="Tovuqli tako">
+            <span class="image-tag">KUN RETSEPTI</span>
+          </div>
+        </div>
+
+        <section class="popular">
+          <div class="section-head">
+            <div>
+              <span class="mini-title">Oson va mazali</span>
+              <h2>Siz uchun tanlangan retseptlar</h2>
+            </div>
+            <a href="#" data-page="recipes">Barcha retseptlar <b>→</b></a>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card" data-detail="Tovuqli tako">
+              <img src="assets/chicken-tacos.jpg" alt="">
+              <div class="feature-body">
+                <span class="tag">KUN RETSEPTI</span>
+                <h3>Tovuqli tako</h3>
+                <p class="meta">15 daqiqa · Oson · 4.9 / 5</p>
+                <p>Yangi tushlik uchun shirin, mazali va sabzavotlar bilan o‘ralgan tortiya.</p>
+                <a href="#" data-detail="Tovuqli tako">Retseptni ko‘rish →</a>
+              </div>
+            </article>
+            <article class="feature-card" data-detail="Avokadoli tost">
+              <img src="assets/avocado-toast.jpg" alt="">
+              <div class="feature-body">
+                <span class="tag green">TEZKOR NONUSHTA</span>
+                <h3>Avokadoli tost</h3>
+                <p class="meta">10 daqiqa · 2 porsiya</p>
+                <p>Kunni to‘g‘ri boshlang: qarsildoq non, mayin avokado va tuxum.</p>
+                <a href="#" data-detail="Avokadoli tost">Retseptni ko‘rish →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="daily-tip">
+          <strong>Kichik maslahat</strong>
+          <p>Uyda bor masalliglardan boshlang. Mazali taom uchun murakkab retsept shart emas.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="recipes">
+      <div class="container recipes-page">
+        <h1>Retsept izlash</h1>
+        <p class="subtitle">O‘zingizga yoqqan retseptni yoki masalligni izlang.</p>
+        <form class="search wide">
+          <span class="search-icon"></span>
+          <input aria-label="Retsept izlash" placeholder="Retsept yoki masalliq izlash">
+          <button type="submit">Izlash</button>
+        </form>
+        <div class="recipe-layout">
+          <aside>
+            <h3>Kategoriyalar</h3>
+            <button class="category active">Barchasi</button>
+            <button class="category">Nonushta</button>
+            <button class="category">Tushlik</button>
+            <div class="aside-tip">
+              <h4>Kichik maslahat</h4>
+              <p>Uyda bor masalliglardan boshlang. Mazali taom uchun murakkab retsept shart emas.</p>
+            </div>
+          </aside>
+          <section class="recipes-results">
+            <div class="results-head">
+              <h2>Siz uchun retseptlar</h2>
+              <span>Izlash</span>
+            </div>
+            <p class="results-count">2 ta oson va shirin o‘zbek oshxonasi retsepti</p>
+            <div class="recipe-grid">
+              <article class="recipe-card" data-detail="Tovuqli tako">
+                <div class="card-image">
+                  <img src="assets/chicken-tacos.jpg" alt="">
+                  <button class="bookmark" aria-label="Saqlash">♧</button>
+                </div>
+                <div class="card-body">
+                  <span class="tag">TUSHLIK</span>
+                  <h3>Tovuqli tako</h3>
+                  <p class="meta">15 daqiqa · Oson</p>
+                  <a href="#" data-detail="Tovuqli tako">Retseptni ko‘rish →</a>
+                </div>
+              </article>
+              <article class="recipe-card" data-detail="Avokadoli tost">
+                <div class="card-image">
+                  <img src="assets/avocado-toast.jpg" alt="">
+                  <button class="bookmark" aria-label="Saqlash">♧</button>
+                </div>
+                <div class="card-body">
+                  <span class="tag green">NONUSHTA</span>
+                  <h3>Avokadoli tost</h3>
+                  <p class="meta">10 daqiqa · Oson</p>
+                  <a href="#" data-detail="Avokadoli tost">Retseptni ko‘rish →</a>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="detail">
+      <div class="container detail-page">
+        <div class="breadcrumb"><a href="#" data-page="recipes">Bosh sahifa</a> <span>›</span> <a href="#" data-page="recipes">Tushlik</a> <span>›</span> <b>Tovuqli tako</b></div>
+        <div class="detail-layout">
+          <div class="detail-photo"><img src="assets/chicken-tacos.jpg" alt="Tovuqli tako"><span>Tezlik</span></div>
+          <article class="detail-card">
+            <h1>Tovuqli tako</h1>
+            <p class="detail-desc">Yangi tushlik uchun shirin, mazali, sabzavotlar bilan qarsildoq tortiya.</p>
+            <div class="stats">
+              <div><strong>15 daqiqa</strong><span>Tayyorlash</span></div>
+              <div><strong>2 porsiya</strong><span>Miqdor</span></div>
+              <div><strong>320 kkal</strong><span>Har bir</span></div>
+            </div>
+            <h3>Masalliqlar</h3>
+            <div class="ingredients">
+              <div><span>Tortilla</span><b>2 dona</b></div>
+              <div><span>Tovuq filesi</span><b>200 g</b></div>
+              <div><span>Avokado</span><b>1 dona</b></div>
+              <div><span>Pomidor</span><b>2 dona</b></div>
+              <div><span>Sabz bargi</span><b>50 g</b></div>
+            </div>
+            <button class="primary detail-button" data-page="prepare">Tayyorlashni boshlash →</button>
+          </article>
+        </div>
+        <section class="related-tip">
+          <strong>Saqlanganlarga qo‘shish</strong>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="avocado-detail">
+      <div class="container detail-page">
+        <div class="breadcrumb"><a href="#" data-page="recipes">Bosh sahifa</a> <span>›</span> <a href="#" data-page="recipes">Nonushta</a> <span>›</span> <b>Avokadoli tost</b></div>
+        <div class="detail-layout">
+          <div class="detail-photo"><img src="assets/avocado-toast.jpg" alt="Avokadoli tost"><span>Nonushta</span></div>
+          <article class="detail-card">
+            <h1>Avokadoli tost</h1>
+            <p class="detail-desc">Qarsildoq non, mayin avokado, tuxum va yangi pomidorlar bilan mazali nonushta.</p>
+            <div class="stats">
+              <div><strong>10 daqiqa</strong><span>Tayyorlash</span></div>
+              <div><strong>2 porsiya</strong><span>Miqdor</span></div>
+              <div><strong>350 kkal</strong><span>Har bir</span></div>
+            </div>
+            <h3>Masalliqlar</h3>
+            <div class="ingredients">
+              <div><span>Non</span><b>2 bo‘lak</b></div>
+              <div><span>Avokado</span><b>1 dona</b></div>
+              <div><span>Tuxum</span><b>2 dona</b></div>
+              <div><span>Pomidor</span><b>100 g</b></div>
+              <div><span>Tuz va murch</span><b>ta’bga ko‘ra</b></div>
+            </div>
+            <button class="primary detail-button" data-page="avocado-prepare">Tayyorlashni boshlash →</button>
+          </article>
+        </div>
+        <section class="related-tip">
+          <strong>Saqlanganlarga qo‘shish</strong>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="prepare">
+      <div class="container prepare-page">
+        <div class="breadcrumb"><a href="#" data-page="recipes">Bosh sahifa</a> <span>›</span> <a href="#" data-page="recipes">Tushlik</a> <span>›</span> <b>Tovuqli tako</b></div>
+        <div class="prepare-layout">
+          <div class="prepare-info">
+            <h1>Tayyorlash</h1>
+            <p>Qadam-baqadam, oson va mazali.</p>
+            <article class="prepare-card">
+              <img src="assets/chicken-tacos.jpg" alt="">
+              <div>
+                <h2>Tovuqli tako</h2>
+                <p>15 daqiqa · 2 porsiya · Oson</p>
+              </div>
+            </article>
+            <h3>Masalliqlar tayyormi?</h3>
+            <p class="muted">Hammasini zaxiraga tekshirib oling.</p>
+          </div>
+          <aside class="steps">
+            <div class="steps-head"><strong>3 ta oddiy bosqich</strong><span>15 daqiqa</span></div>
+            <div class="step"><span>1</span><div><h3>Tovuqni pishiring</h3><p>Mayda to‘garak zarhal ko‘ring. Tovuqni 10–12 daqiqa, toliq pishgungcha qovuring.</p></div></div>
+            <div class="step"><span>2</span><div><h3>Sabzavotlarni tayyorlang</h3><p>Avokado va pomidorni tilinglang. Siniy barglarini yuvib va quring.</p></div></div>
+            <div class="step"><span>3</span><div><h3>Takorni yig‘ing</h3><p>Tortillani iliqing. Tovuq va sabzavotlarni soling. Xohlasangiz qo‘shimcha yog‘ing.</p></div></div>
+          </aside>
+        </div>
+        <button class="primary start-button" data-page="success">Tayyor! Yoqlini boshlash</button>
+      </div>
+    </section>
+
+    <section class="page" id="avocado-prepare">
+      <div class="container prepare-page">
+        <div class="breadcrumb"><a href="#" data-page="recipes">Bosh sahifa</a> <span>›</span> <a href="#" data-page="recipes">Nonushta</a> <span>›</span> <b>Avokadoli tost</b></div>
+        <div class="prepare-layout">
+          <div class="prepare-info">
+            <h1>Tayyorlash</h1>
+            <p>Qadam-baqadam, oson va mazali.</p>
+            <article class="prepare-card">
+              <img src="assets/avocado-toast.jpg" alt="Avokadoli tost">
+              <div>
+                <h2>Avokadoli tost</h2>
+                <p>10 daqiqa · 2 porsiya · Oson</p>
+              </div>
+            </article>
+            <h3>Masalliqlar tayyormi?</h3>
+            <p class="muted">Non, avokado, tuxum va pomidorlarni tayyorlang.</p>
+          </div>
+          <aside class="steps">
+            <div class="steps-head"><strong>3 ta oddiy bosqich</strong><span>10 daqiqa</span></div>
+            <div class="step"><span>1</span><div><h3>Nonni qizartiring</h3><p>Non bo‘laklarini tovaga yoki tosterga solib, ikki tomoni qarsildoq bo‘lguncha qizartiring.</p></div></div>
+            <div class="step"><span>2</span><div><h3>Avokado va tuxumni tayyorlang</h3><p>Avokadoni ezib, tuz va murch qo‘shing. Tuxumlarni alohida pishiring.</p></div></div>
+            <div class="step"><span>3</span><div><h3>Tostni bezating</h3><p>Avokadoni nonga surting, ustiga tuxum va pomidor bo‘laklarini qo‘ying.</p></div></div>
+          </aside>
+        </div>
+        <button class="primary start-button" data-page="success">Tayyor! Yoqimli ishtaha</button>
+      </div>
+    </section>
+
+    <section class="page" id="success">
+      <div class="container success-page">
+        <div class="success-box">
+          <div class="check">✓</div>
+          <h1>Yoqimli ishtaha!</h1>
+          <p class="success-message">Ajoyib! Yana bir mazali taom tayyor.<br>O‘zingiz va yaqinlaringizni xursand qiling.</p>
+          <div class="next-meal">
+            <h3>Keyingi safar nima tayyorlaymiz?</h3>
+            <p>Sevimli retseptlaringiz sizni saqlanganlar bo‘limida kutmoqda.</p>
+          </div>
+          <div class="success-actions">
+            <button class="primary" data-page="home">Bosh sahifaga qaytish</button>
+            <button class="secondary" data-page="saved">Saqlangan retseptlar</button>
+          </div>
+          <p class="success-tagline">Har kuni yangi ilhom. Oson va mazali.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="saved">
+      <div class="container saved-page">
+        <h1>Saqlangan retseptlar</h1>
+        <p class="subtitle">Sevimli retseptlaringiz bu yerda.</p>
+        <div class="recipe-grid saved-grid" id="saved-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-wrap">
+      <div class="footer-brand"><strong>MAZALI.</strong><small>Har kuni yangi ilhom. Oson va mazali.</small></div>
+      <nav><a href="#" data-page="home">Bosh sahifa</a><a href="#" data-page="recipes">Retsept izlash</a><a href="#" data-page="saved">Saqlangan retseptlar</a></nav>
+      <span class="copyright">© 2026 MAZALI. Barcha huquqlar himoyalangan.</span>
+    </div>
+  </footer>
+
+  <div class="auth-backdrop" id="auth-backdrop" aria-hidden="true">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="auth-close" id="auth-close" aria-label="Yopish">×</button>
+      <a class="auth-brand" href="#" data-page="home">MAZALI.</a>
+      <h2 id="auth-title">Hisobingizga kiring</h2>
+      <p class="auth-subtitle" id="auth-subtitle">Retseptlarni saqlang va yoqtirganlaringizni kuzating.</p>
+      <form class="auth-form" id="auth-form">
+        <label class="register-field" for="auth-name">
+          Ismingiz
+          <input id="auth-name" type="text" placeholder="Ismingizni kiriting">
+        </label>
+        <label for="auth-email">
+          E-mail
+          <input id="auth-email" type="email" placeholder="name@email.com" required>
+        </label>
+        <label for="auth-password">
+          Parol
+          <input id="auth-password" type="password" placeholder="Parolingiz" minlength="6" required>
+        </label>
+        <button class="primary auth-submit" type="submit">Kirish</button>
+      </form>
+      <p class="auth-switch">
+        <span id="auth-switch-text">Hisobingiz yo‘qmi?</span>
+        <button type="button" id="auth-switch">Ro‘yxatdan o‘tish</button>
+      </p>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
