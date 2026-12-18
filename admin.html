@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAZALI — Administrator paneli</title>
+  <link rel="stylesheet" href="/admin/css/app.min.css">
+  <link rel="stylesheet" href="/admin/css/style.css">
+  <link rel="stylesheet" href="/admin/css/components.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f2f2f2!important; color:#343a40; font-family:Arial,sans-serif; font-size:13px; }
+    .admin-shell { display:flex; min-height:100vh; }
+    .admin-sidebar { position:fixed; inset:0 auto 0 0; z-index:5; width:162px; padding:0 12px; background:#fff; border-right:1px solid #e8e8e8; }
+    .admin-brand { height:52px; display:flex; align-items:center; gap:9px; color:#20242a; font-size:15px; font-weight:700; letter-spacing:1.5px; text-decoration:none; }
+    .admin-brand-mark { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#6777ef; color:#fff; font-size:14px; }
+    .sidebar-label { margin:10px 0 8px; color:#9aa0ac; font-size:9px; font-weight:700; }
+    .admin-sidebar nav { display:grid; gap:4px; }
+    .admin-sidebar nav a { display:flex; align-items:center; gap:9px; min-height:35px; padding:0 8px; border-radius:4px; color:#747b87; font-size:12px; text-decoration:none; }
+    .admin-sidebar nav a:hover,.admin-sidebar nav a.active { background:#f0f1ff; color:#6777ef; }
+    .admin-sidebar nav span { width:16px; text-align:center; }
+    .admin-shell.sidebar-collapsed .admin-sidebar { width:58px; padding:0 7px; }
+    .admin-shell.sidebar-collapsed .admin-brand { justify-content:center; font-size:0; }
+    .admin-shell.sidebar-collapsed .sidebar-label,.admin-shell.sidebar-collapsed .admin-sidebar nav a strong { display:none; }
+    .admin-shell.sidebar-collapsed .admin-sidebar nav a { justify-content:center; padding:0; }
+    .admin-shell.sidebar-collapsed .admin-workspace { width:calc(100% - 58px); margin-left:58px; }
+    .admin-workspace { min-width:0; width:calc(100% - 162px); margin-left:162px; }
+    .admin-topbar { height:52px; display:flex; align-items:center; gap:14px; padding:0 18px; background:#fff; border-bottom:1px solid #ececec; }
+    .topbar-icon { border:0; background:transparent; color:#7e8490; font-size:17px; cursor:pointer; }
+    .admin-search { display:flex; align-items:center; width:250px; height:30px; border-radius:4px; background:#f0f1ff; }
+    .admin-search input { width:100%; padding:0 11px; border:0; outline:0; background:transparent; font-size:11px; }
+    .admin-search button { border:0; background:transparent; color:#697080; cursor:pointer; }
+    .topbar-right { display:flex; align-items:center; gap:18px; margin-left:auto; color:#727987; }
+    .topbar-control { position:relative; }
+    .topbar-control > button { position:relative; display:grid; place-items:center; min-width:28px; height:34px; border:0; border-radius:5px; background:transparent; color:#5f6570; font-size:17px; cursor:pointer; }
+    .topbar-control > button:hover,.topbar-control > button[aria-expanded="true"] { background:#f0f1ff; color:#6777ef; }
+    .topbar-control .count-badge { position:absolute; top:-2px; right:-3px; min-width:15px; height:15px; display:grid; place-items:center; padding:0 3px; border-radius:9px; background:#6777ef; color:#fff; font-size:9px; font-style:normal; }
+    .profile-trigger { padding:3px!important; border:1px solid #dfe2e8!important; background:#fff!important; }
+    .profile-trigger img { display:block; width:27px; height:27px; border-radius:4px; object-fit:cover; }
+    .topbar-dropdown,.options-dropdown { position:absolute; top:calc(100% + 9px); right:0; z-index:12; display:none; width:230px; padding:9px 0; border:1px solid #eceef1; border-radius:5px; background:#fff; box-shadow:0 8px 24px rgba(29,36,48,.16); color:#454b55; }
+    .topbar-dropdown.open,.options-dropdown.open { display:block; }
+    .dropdown-heading { padding:9px 16px 12px; border-bottom:1px solid #f0f0f0; color:#252a32; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+    .topbar-dropdown button,.options-dropdown button { width:100%; display:flex; align-items:center; gap:10px; padding:9px 15px; border:0; background:transparent; color:#555d68; text-align:left; font-size:12px; cursor:pointer; }
+    .topbar-dropdown button:hover,.options-dropdown button:hover { background:#f5f6ff; color:#6777ef; }
+    .dropdown-info { padding:12px 15px; color:#707985; font-size:11px; line-height:1.55; }
+    .dropdown-empty { padding:14px 15px; color:#89919a; font-size:11px; }
+    .admin-main { max-width:1600px; margin:auto; padding:30px 18px 42px; }
+    .admin-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 18px; }
+    .admin-head h1 { margin:0; color:#333943; font-size:19px; font-weight:600; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:18px; }
+    .stat-card { min-height:108px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:15px; overflow:hidden; background:#fff; border:1px solid #ededed; border-radius:8px; box-shadow:0 3px 9px rgba(34,40,49,.09); }
+    .stat-card span { color:#313640; font-size:11px; font-weight:600; }
+    .stat-card strong { display:block; margin-top:5px; color:#222831; font-size:17px; }
+    .stat-card small { display:block; margin-top:7px; color:#7c8792; font-size:10px; }
+    .stat-card img { width:82px; height:76px; object-fit:contain; }
+    .admin-card { margin-bottom:18px; overflow:hidden; background:#fff; border:1px solid #e9e9e9; border-radius:8px; box-shadow:0 3px 9px rgba(34,40,49,.09); }
+    .admin-card-head { min-height:42px; display:flex; justify-content:space-between; align-items:center; padding:0 15px; border-bottom:1px solid #f0f0f0; }
+    .admin-card-head h2 { margin:0; color:#343a40; font-size:13px; font-weight:600; }
+    .chart-head-actions { display:flex; align-items:center; gap:7px; }
+    .options-wrap { position:relative; }
+    .btn-warning { background:#ffa426; color:#fff; }
+    .btn-view-all { background:#6777ef; color:#fff; text-decoration:none; }
+    .admin-card-body { padding:14px 15px; }
+    .analytics-layout { display:grid; grid-template-columns:minmax(0,3fr) minmax(160px,1fr); align-items:center; gap:16px; padding-top:10px; padding-bottom:10px; }
+    .analytics-layout .chart { min-height:180px; }
+    .chart { min-height:225px; }
+    .chart-side-list { display:grid; gap:14px; color:#7a838d; font-size:11px; }
+    .chart-side-list div { display:flex; justify-content:space-between; gap:10px; }
+    .chart-side-list strong { color:#424a54; font-weight:500; }
+    .chart-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .chart-grid .admin-card { min-width:0; }
+    .chart-grid .chart { min-height:210px; }
+    .section-label { margin:24px 0 12px; color:#4e5662; font-size:15px; font-weight:600; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:10px 12px; border-bottom:1px solid #edf0f2; text-align:left; font-size:12px; white-space:nowrap; }
+    th { background:#fafafa; color:#626b77; font-weight:600; }
+    .btn { border:0; border-radius:5px; padding:8px 11px; cursor:pointer; background:#6777ef; color:#fff; font-size:11px; }
+    .btn-light { background:#eef0ff; color:#5f6de0; }
+    .btn-danger { background:#e7515a; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; color:#557181; font-size:12px; }
+    .form-grid input,.form-grid textarea,.form-grid select { width:100%; border:1px solid #dbe1e6; border-radius:5px; padding:10px; }
+    .form-grid textarea { min-height:70px; resize:vertical; }
+    .full { grid-column:1/-1; }
+    .modal { display:none; position:fixed; inset:0; z-index:20; place-items:center; background:rgba(23,34,48,.38); }
+    .modal.open { display:grid; }
+    .modal-box { width:min(620px,calc(100% - 30px)); padding:20px; border-radius:8px; background:#fff; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .modal-head h2 { margin:0; color:#343a40; }
+    .modal-close { border:0; background:transparent; font-size:24px; cursor:pointer; }
+    .profile-modal-content { color:#68717c; font-size:13px; line-height:1.7; }
+    .settings-fab { position:fixed; z-index:11; top:36%; right:0; width:38px; height:40px; border:0; border-radius:6px 0 0 6px; background:#6777ef; color:#fff; font-size:19px; cursor:pointer; box-shadow:0 3px 10px rgba(63,73,170,.28); }
+    .settings-panel { position:fixed; z-index:12; top:calc(36% + 46px); right:10px; width:240px; padding:16px; border:1px solid #e8eaf0; border-radius:7px; background:#fff; box-shadow:0 8px 24px rgba(29,36,48,.18); }
+    .settings-panel[hidden] { display:none; }
+    .settings-panel h3 { margin:0 0 14px; font-size:13px; }
+    .settings-panel label { display:flex; align-items:center; gap:9px; margin:11px 0; color:#626b77; font-size:12px; }
+    .settings-panel input { accent-color:#6777ef; }
+    body.compact-dashboard .admin-main { padding-top:18px; }
+    body.compact-dashboard .admin-card { margin-bottom:11px; }
+    body.compact-dashboard th,body.compact-dashboard td { padding-top:6px; padding-bottom:6px; }
+    body.dark-dashboard { background:#20242b!important; color:#e4e6eb; }
+    body.dark-dashboard .admin-topbar,body.dark-dashboard .admin-sidebar,body.dark-dashboard .admin-card,body.dark-dashboard .stat-card,body.dark-dashboard .topbar-dropdown,body.dark-dashboard .settings-panel { background:#2a3039; color:#e4e6eb; border-color:#3a424e; }
+    body.dark-dashboard .admin-card-head,body.dark-dashboard th,body.dark-dashboard td { border-color:#3a424e; }
+    body.dark-dashboard th { background:#303743; color:#d5dae2; }
+    body.dark-dashboard .admin-card-head h2,body.dark-dashboard .stat-card span,body.dark-dashboard .stat-card strong,body.dark-dashboard .admin-head h1,body.dark-dashboard .section-label { color:#e4e6eb; }
+    body.dark-dashboard .stat-card small,body.dark-dashboard .dropdown-info,body.dark-dashboard .settings-panel label { color:#b5bdc8; }
+    .empty-chart { display:grid; min-height:190px; place-items:center; color:#9aa0ac; font-size:12px; }
+    @media (max-width:900px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .chart-grid { grid-template-columns:1fr; } }
+    @media (max-width:620px) { .admin-sidebar { width:58px; padding:0 7px; } .admin-brand { justify-content:center; font-size:0; } .admin-brand-mark { font-size:14px; } .sidebar-label,.admin-sidebar nav a strong { display:none; } .admin-sidebar nav a { justify-content:center; padding:0; } .admin-workspace { width:calc(100% - 58px); margin-left:58px; } .admin-main { padding:18px 10px 32px; } .stats-grid { gap:9px; } .stat-card { padding:10px; } .stat-card img { width:45px; height:50px; } .analytics-layout { grid-template-columns:1fr; } .chart-side-list { grid-template-columns:1fr 1fr; } .form-grid { grid-template-columns:1fr; } .full { grid-column:auto; } .admin-search { width:min(190px,45vw); } }
+  </style>
+</head>
+<body>
+  <div class="admin-shell" id="admin-shell" style="display:none">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="/"><span class="admin-brand-mark">M</span> MAZALI.</a>
+      <div class="sidebar-label">ASOSIY</div>
+      <nav>
+        <a class="active" href="#dashboard"><span>▦</span><strong>Boshqaruv</strong></a>
+        <a href="#recipes"><span>♨</span><strong>Retseptlar</strong></a>
+        <a href="#users"><span>♙</span><strong>Foydalanuvchilar</strong></a>
+      </nav>
+    </aside>
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <button class="topbar-icon" id="toggle-sidebar" aria-label="Menyu">☰</button>
+        <button class="topbar-icon" id="toggle-fullscreen" aria-label="To‘liq ekran">⛶</button>
+        <form class="admin-search" id="admin-search">
+          <input type="search" placeholder="Qidirish..." aria-label="Admin panelda qidirish">
+          <button type="submit" aria-label="Qidirish">⌕</button>
+        </form>
+        <div class="topbar-right">
+          <div class="topbar-control">
+            <button type="button" aria-label="Xabarlar" aria-expanded="false" data-dropdown-target="messages-dropdown">
+              ✉<i class="count-badge" id="messages-count">0</i>
+            </button>
+            <div class="topbar-dropdown" id="messages-dropdown">
+              <div class="dropdown-heading">Xabarlar</div>
+              <div class="dropdown-info" id="messages-content">Bazadagi foydalanuvchilar ko‘rinadi.</div>
+              <button type="button" data-action="users"><span>♙</span> Foydalanuvchilarni ko‘rish</button>
+            </div>
+          </div>
+          <div class="topbar-control">
+            <button type="button" aria-label="Bildirishnomalar" aria-expanded="false" data-dropdown-target="notifications-dropdown">
+              ♧<i class="count-badge" id="notifications-count">0</i>
+            </button>
+            <div class="topbar-dropdown" id="notifications-dropdown">
+              <div class="dropdown-heading">Bildirishnomalar</div>
+              <div class="dropdown-info" id="notifications-content">Yuklanmoqda...</div>
+              <button type="button" data-action="recipes"><span>♨</span> Retseptlarni ko‘rish</button>
+            </div>
+          </div>
+          <div class="topbar-control">
+            <button class="profile-trigger" type="button" aria-label="Profil menyusi" aria-expanded="false" data-dropdown-target="profile-dropdown">
+              <img src="/admin/img/user.png" alt="Administrator">
+            </button>
+            <div class="topbar-dropdown" id="profile-dropdown">
+              <div class="dropdown-heading">Salom, administrator</div>
+              <button type="button" data-action="profile"><span>♙</span> Profil</button>
+              <button type="button" data-action="activities"><span>ϟ</span> Faoliyatlar</button>
+              <button type="button" data-action="settings"><span>⚙</span> Sozlamalar</button>
+              <button type="button" data-action="logout" style="color:#e7515a"><span>⇥</span> Chiqish</button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="admin-main">
+        <div class="stats-grid" id="dashboard">
+          <div class="stat-card"><div><span>Retseptlar</span><strong id="recipes-count">0</strong><small>Jami retseptlar</small></div><img src="/admin/img/banner/1.png" alt=""></div>
+          <div class="stat-card"><div><span>Foydalanuvchilar</span><strong id="users-count">0</strong><small>Ro‘yxatdan o‘tganlar</small></div><img src="/admin/img/banner/2.png" alt=""></div>
+          <div class="stat-card"><div><span>Kategoriyalar</span><strong id="categories-count">0</strong><small>Retsept bo‘limlari</small></div><img src="/admin/img/banner/3.png" alt=""></div>
+          <div class="stat-card"><div><span>Saqlangan retseptlar</span><strong id="saved-count">0</strong><small>Foydalanuvchilar saqlagan</small></div><img src="/admin/img/banner/4.png" alt=""></div>
+        </div>
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <h2>Retseptlar statistikasi <span id="analytics-year"></span></h2>
+            <div class="chart-head-actions">
+              <div class="options-wrap">
+                <button class="btn btn-warning" type="button" aria-expanded="false" data-dropdown-target="options-dropdown">Options⌄</button>
+                <div class="options-dropdown" id="options-dropdown">
+                  <button type="button" data-action="add-recipe">＋ Yangi retsept</button>
+                  <button type="button" data-action="refresh">↻ Statistikani yangilash</button>
+                  <button type="button" data-action="export">⇩ Retseptlarni yuklab olish</button>
+                </div>
+              </div>
+              <a class="btn btn-view-all" href="#recipes">View All</a>
+            </div>
+          </div>
+          <div class="admin-card-body analytics-layout">
+            <div class="chart" id="recipes-month-chart"></div>
+            <div class="chart-side-list" id="category-summary"></div>
+          </div>
+        </section>
+        <div class="chart-grid">
+          <section class="admin-card">
+            <div class="admin-card-head"><h2>Kategoriyalar bo‘yicha</h2></div>
+            <div class="admin-card-body"><div class="chart" id="category-chart"></div></div>
+          </section>
+          <section class="admin-card">
+            <div class="admin-card-head"><h2>Saqlangan retseptlar</h2></div>
+            <div class="admin-card-body"><div class="chart" id="saved-chart"></div></div>
+          </section>
+          <section class="admin-card">
+            <div class="admin-card-head"><h2>Foydalanuvchilar</h2></div>
+            <div class="admin-card-body"><div class="chart" id="users-chart"></div></div>
+          </section>
+        </div>
+        <h2 class="section-label" id="recipes">Retseptlar</h2>
+        <section class="admin-card">
+          <div class="admin-card-head"><h2>Retseptlar ro‘yxati</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nomi</th><th>Kategoriya</th><th>Daqiqa</th><th>Rasm</th><th>Amallar</th></tr></thead><tbody id="recipes-body"></tbody></table></div>
+        </section>
+        <h2 class="section-label" id="users">Foydalanuvchilar</h2>
+        <section class="admin-card">
+          <div class="admin-card-head"><h2>Foydalanuvchilar ro‘yxati</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Ism</th><th>E-mail</th><th>Rol</th><th>Ro‘yxatdan o‘tgan</th><th>Amallar</th></tr></thead><tbody id="users-body"></tbody></table></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <button class="settings-fab" type="button" id="settings-fab" aria-label="Tez sozlamalar" aria-expanded="false">⚙</button>
+  <aside class="settings-panel" id="settings-panel" hidden>
+    <h3>Tez sozlamalar</h3>
+    <label><input type="checkbox" id="dark-mode-toggle"> Qorong‘i rang</label>
+    <label><input type="checkbox" id="compact-mode-toggle"> Ixcham ko‘rinish</label>
+  </aside>
+
+  <div class="modal" id="profile-modal">
+    <section class="modal-box">
+      <div class="modal-head"><h2>Administrator profili</h2><button class="modal-close" type="button" data-close-modal>×</button></div>
+      <div class="profile-modal-content" id="profile-content"></div>
+    </section>
+  </div>
+  <div class="modal" id="activity-modal">
+    <section class="modal-box">
+      <div class="modal-head"><h2>So‘nggi faoliyatlar</h2><button class="modal-close" type="button" data-close-modal>×</button></div>
+      <div class="profile-modal-content" id="activity-content"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="recipe-modal">
+    <div class="modal-box">
+      <div class="modal-head"><h2 id="recipe-modal-title">Yangi retsept</h2><button class="modal-close" id="modal-close" type="button">×</button></div>
+      <form class="form-grid" id="recipe-form">
+        <input type="hidden" id="recipe-id">
+        <label>Nomi<input id="recipe-name" required></label>
+        <label>Kategoriya<select id="recipe-category"><option>Tushlik</option><option>Nonushta</option></select></label>
+        <label>Tayyorlash vaqti (daqiqa)<input id="recipe-minutes" type="number" min="1" required></label>
+        <label>Rasm manzili<input id="recipe-image" placeholder="assets/chicken-tacos.jpg"></label>
+        <label class="full">Tavsif<textarea id="recipe-description" required></textarea></label>
+        <div class="full"><button class="btn" type="submit">Saqlash</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin/bundles/apexcharts/apexcharts.min.js"></script>
+  <script>
+    const monthLabels = ["Yan", "Fev", "Mar", "Apr", "May", "Iyun", "Iyul", "Avg", "Sen", "Okt", "Noy", "Dek"];
+    let charts = [];
+
+    async function api(path, options = {}) {
+      const token = localStorage.getItem("mazali.token");
+      const response = await fetch(path, {
+        credentials:"include",
+        ...options,
+        headers: {
+          "Content-Type":"application/json",
+          ...(token ? {Authorization:`Bearer ${token}`} : {}),
+          ...(options.headers || {})
+        }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Soʻrovni bajarib boʻlmadi.");
+      return data;
+    }
+
+    async function load() {
+      document.getElementById("admin-shell").style.display = "flex";
+      const [stats, recipes, users, analytics] = await Promise.all([
+        api("/api/admin/stats"),
+        api("/api/admin/recipes"),
+        api("/api/admin/users"),
+        api("/api/admin/analytics")
+      ]);
+      document.getElementById("users-count").textContent = stats.users;
+      document.getElementById("recipes-count").textContent = stats.recipes;
+      document.getElementById("saved-count").textContent = stats.saved;
+      document.getElementById("categories-count").textContent = analytics.categories.length;
+      document.getElementById("analytics-year").textContent = new Date().getFullYear();
+      window.__users = users.users;
+      window.__stats = stats;
+
+      document.getElementById("recipes-body").innerHTML = recipes.recipes.map(recipe => `
+        <tr>
+          <td>${recipe.id}</td><td>${escapeHtml(recipe.name)}</td><td>${escapeHtml(recipe.category)}</td><td>${recipe.minutes}</td>
+          <td>${escapeHtml(recipe.image)}</td>
+          <td><button class="btn btn-light" data-edit="${recipe.id}">Tahrirlash</button> <button class="btn btn-danger" data-delete-recipe="${recipe.id}">Oʻchirish</button></td>
+        </tr>`).join("");
+      document.getElementById("users-body").innerHTML = users.users.map(user => `
+        <tr><td>${user.id}</td><td>${escapeHtml(user.name)}</td><td>${escapeHtml(user.email)}</td><td>${escapeHtml(user.role)}</td><td>${escapeHtml(user.created_at)}</td>
+        <td>${user.role === "admin" ? "" : `<button class="btn btn-danger" data-delete-user="${user.id}">Oʻchirish</button>`}</td></tr>`).join("");
+      window.__recipes = recipes.recipes;
+      const adminUser = users.users.find(user => user.role === "admin");
+      document.querySelector("#profile-dropdown .dropdown-heading").textContent =
+        `Salom, ${adminUser ? adminUser.name : "administrator"}`;
+      document.getElementById("messages-count").textContent = users.users.length;
+      document.getElementById("messages-content").innerHTML = users.users.length
+        ? `<strong>${users.users.length} ta foydalanuvchi</strong><br>Oxirgi ro‘yxatdan o‘tganlar:<br>${users.users.slice(0, 3).map(user => escapeHtml(user.name)).join(", ")}`
+        : "Hozircha foydalanuvchi yo‘q.";
+      document.getElementById("notifications-count").textContent = stats.saved;
+      document.getElementById("notifications-content").innerHTML =
+        `<strong>${stats.recipes} ta retsept</strong> mavjud.<br>Foydalanuvchilar ${stats.saved} ta retseptni saqlagan.`;
+      document.getElementById("profile-content").innerHTML = adminUser
+        ? `<strong>${escapeHtml(adminUser.name)}</strong><br>${escapeHtml(adminUser.email)}<br>Rol: ${escapeHtml(adminUser.role)}`
+        : "Administrator profili topilmadi.";
+      document.getElementById("activity-content").innerHTML = [
+        ...recipes.recipes.slice(0, 3).map(recipe => `<div>Retsept: <strong>${escapeHtml(recipe.name)}</strong> · ${escapeHtml(recipe.category)}</div>`),
+        ...users.users.slice(0, 3).map(user => `<div>Foydalanuvchi: <strong>${escapeHtml(user.name)}</strong> · ${escapeHtml(user.created_at)}</div>`)
+      ].join("") || "Hozircha faoliyat yo‘q.";
+      document.getElementById("category-summary").innerHTML = analytics.categories.length
+        ? analytics.categories.map(item => `<div><span>${escapeHtml(item.label)}</span><strong>${item.count} ta</strong></div>`).join("")
+        : "<span>Kategoriyalar topilmadi.</span>";
+      renderCharts(analytics);
+    }
+
+    function renderCharts(analytics) {
+      charts.forEach(chart => chart.destroy());
+      charts = [];
+      if (!window.ApexCharts) {
+        document.querySelectorAll(".chart").forEach(element => {
+          element.innerHTML = '<div class="empty-chart">Grafiklarni yuklab bo‘lmadi.</div>';
+        });
+        return;
+      }
+
+      const monthCounts = rows => {
+        const values = Array(12).fill(0);
+        rows.forEach(row => { values[Number(row.month) - 1] = Number(row.count); });
+        return values;
+      };
+      const recipeMonthCounts = monthCounts(analytics.monthlyRecipes);
+      const userMonthCounts = monthCounts(analytics.monthlyUsers);
+      const createChart = (selector, options) => {
+        const element = document.querySelector(selector);
+        if (!element) return;
+        const chart = new ApexCharts(element, options);
+        charts.push(chart);
+        chart.render().catch(error => {
+          console.error(`Grafikni chizib bo‘lmadi (${selector}):`, error);
+          element.innerHTML = '<div class="empty-chart">Grafikni chizib bo‘lmadi.</div>';
+        });
+      };
+      const base = {
+        chart: { height: 210, toolbar: { show: false }, fontFamily: "Arial, sans-serif" },
+        dataLabels: { enabled: false },
+        grid: { borderColor: "#edf0f2" },
+        xaxis: {
+          labels: {
+            formatter: value => value == null ? "" : String(value),
+            style: { colors: "#9299a4", fontSize: "10px" }
+          }
+        },
+        yaxis: {
+          min: 0,
+          forceNiceScale: true,
+          labels: {
+            formatter: value => {
+              if (value == null) return "";
+              const numericValue = Number(value);
+              return Number.isFinite(numericValue) ? Math.round(numericValue) : String(value);
+            },
+            style: { colors: "#9299a4", fontSize: "10px" }
+          }
+        },
+        legend: { show: false },
+        noData: { text: "Ma’lumot yo‘q" }
+      };
+
+      createChart("#recipes-month-chart", {
+        ...base,
+        chart: { ...base.chart, type: "line", height: 180 },
+        colors: ["#786bed"],
+        series: [{ name: "Retseptlar", data: recipeMonthCounts }],
+        stroke: { curve: "smooth", width: 3 },
+        markers: { size: 4 },
+        xaxis: { ...base.xaxis, categories: monthLabels },
+        yaxis: { ...base.yaxis, max: Math.max(1, ...recipeMonthCounts), tickAmount: Math.max(1, ...recipeMonthCounts) },
+        tooltip: { y: { formatter: value => `${value} ta retsept` } }
+      });
+
+      createChart("#category-chart", {
+        ...base,
+        chart: { ...base.chart, type: "bar" },
+        colors: ["#786bed"],
+        series: [{ name: "Retseptlar", data: analytics.categories.map(item => Number(item.count)) }],
+        plotOptions: { bar: { horizontal: false, borderRadius: 4, columnWidth: "55%" } },
+        xaxis: { ...base.xaxis, categories: analytics.categories.map(item => item.label) },
+        yaxis: { ...base.yaxis, max: Math.max(1, ...analytics.categories.map(item => Number(item.count))), tickAmount: Math.max(1, ...analytics.categories.map(item => Number(item.count))) }
+      });
+
+      const savedItems = analytics.savedByRecipe.slice(0, 6);
+      createChart("#saved-chart", {
+        ...base,
+        chart: { ...base.chart, type: "bar" },
+        colors: ["#39b982"],
+        series: [{ name: "Saqlangan", data: savedItems.map(item => Number(item.count)) }],
+        plotOptions: { bar: { horizontal: false, borderRadius: 4, columnWidth: "55%" } },
+        xaxis: { ...base.xaxis, categories: savedItems.map(item => item.label), labels: { rotate: -25, style: { colors: "#9299a4", fontSize: "9px" } } },
+        yaxis: { ...base.yaxis, max: Math.max(1, ...savedItems.map(item => Number(item.count))), tickAmount: Math.max(1, ...savedItems.map(item => Number(item.count))) }
+      });
+
+      createChart("#users-chart", {
+        ...base,
+        chart: { ...base.chart, type: "area" },
+        colors: ["#35a6e8"],
+        series: [{ name: "Foydalanuvchilar", data: userMonthCounts }],
+        stroke: { curve: "smooth", width: 3 },
+        fill: { type: "gradient", gradient: { opacityFrom: 0.35, opacityTo: 0.04 } },
+        xaxis: { ...base.xaxis, categories: monthLabels },
+        yaxis: { ...base.yaxis, max: Math.max(1, ...userMonthCounts), tickAmount: Math.max(1, ...userMonthCounts) }
+      });
+    }
+
+    function escapeHtml(value) {
+      const element = document.createElement("span");
+      element.textContent = value == null ? "" : value;
+      return element.innerHTML;
+    }
+
+    function openRecipeModal(recipe) {
+      document.getElementById("recipe-form").reset();
+      document.getElementById("recipe-id").value = recipe ? recipe.id : "";
+      document.getElementById("recipe-modal-title").textContent = recipe ? "Retseptni tahrirlash" : "Yangi retsept";
+      if (recipe) {
+        document.getElementById("recipe-name").value = recipe.name;
+        document.getElementById("recipe-category").value = recipe.category;
+        document.getElementById("recipe-minutes").value = recipe.minutes;
+        document.getElementById("recipe-image").value = recipe.image;
+        document.getElementById("recipe-description").value = recipe.description;
+      }
+      document.getElementById("recipe-modal").classList.add("open");
+    }
+
+    document.getElementById("modal-close").addEventListener("click", () => document.getElementById("recipe-modal").classList.remove("open"));
+
+    document.getElementById("admin-search").addEventListener("submit", event => {
+      event.preventDefault();
+      const query = event.currentTarget.querySelector("input").value.trim().toLocaleLowerCase("uz");
+      document.querySelectorAll("#recipes-body tr, #users-body tr").forEach(row => {
+        row.hidden = !row.textContent.toLocaleLowerCase("uz").includes(query);
+      });
+    });
+
+    document.querySelectorAll(".admin-sidebar nav a").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".admin-sidebar nav a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+
+    document.getElementById("toggle-sidebar").addEventListener("click", () => {
+      document.getElementById("admin-shell").classList.toggle("sidebar-collapsed");
+    });
+
+    document.getElementById("toggle-fullscreen").addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch (error) {
+        console.error("To‘liq ekran rejimini yoqib bo‘lmadi:", error);
+      }
+    });
+
+    document.getElementById("recipe-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const id = document.getElementById("recipe-id").value;
+      const body = JSON.stringify({
+        name: document.getElementById("recipe-name").value,
+        category: document.getElementById("recipe-category").value,
+        minutes: Number(document.getElementById("recipe-minutes").value),
+        image: document.getElementById("recipe-image").value,
+        description: document.getElementById("recipe-description").value
+      });
+      try {
+        await api(id ? `/api/admin/recipes/${id}` : "/api/admin/recipes", {method:id ? "PUT" : "POST", body});
+        document.getElementById("recipe-modal").classList.remove("open");
+        await load();
+      } catch (error) { alert(error.message); }
+    });
+
+    function closeDropdowns() {
+      document.querySelectorAll(".topbar-dropdown.open,.options-dropdown.open").forEach(menu => menu.classList.remove("open"));
+      document.querySelectorAll("[data-dropdown-target]").forEach(button => button.setAttribute("aria-expanded", "false"));
+    }
+
+    function scrollToSection(id) {
+      closeDropdowns();
+      document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.addEventListener("click", async event => {
+      const dropdownButton = event.target.closest("[data-dropdown-target]");
+      if (dropdownButton) {
+        const menu = document.getElementById(dropdownButton.dataset.dropdownTarget);
+        const wasOpen = menu.classList.contains("open");
+        closeDropdowns();
+        if (!wasOpen) {
+          menu.classList.add("open");
+          dropdownButton.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+
+      const actionButton = event.target.closest("[data-action]");
+      if (actionButton) {
+        const action = actionButton.dataset.action;
+        closeDropdowns();
+        if (action === "users") scrollToSection("users");
+        if (action === "recipes") scrollToSection("recipes");
+        if (action === "add-recipe") openRecipeModal();
+        if (action === "refresh") await load();
+        if (action === "profile") document.getElementById("profile-modal").classList.add("open");
+        if (action === "activities") document.getElementById("activity-modal").classList.add("open");
+        if (action === "settings") {
+          document.getElementById("settings-panel").hidden = false;
+          document.getElementById("settings-fab").setAttribute("aria-expanded", "true");
+        }
+        if (action === "export") exportRecipes();
+        if (action === "logout") {
+          try {
+            await api("/api/logout", { method: "POST", body: "{}" });
+            localStorage.removeItem("mazali.token");
+            location.href = "/";
+          } catch (error) {
+            alert(error.message);
+          }
+        }
+        return;
+      }
+
+      const editButton = event.target.closest("[data-edit]");
+      const recipeDeleteButton = event.target.closest("[data-delete-recipe]");
+      const userDeleteButton = event.target.closest("[data-delete-user]");
+      if (editButton) {
+        const recipe = window.__recipes.find(item => item.id === Number(editButton.dataset.edit));
+        if (recipe) openRecipeModal(recipe);
+      }
+      if (recipeDeleteButton && confirm("Retsept oʻchirilsinmi?")) {
+        try {
+          await api(`/api/admin/recipes/${recipeDeleteButton.dataset.deleteRecipe}`, { method: "DELETE", body: "{}" });
+          await load();
+        } catch (error) { alert(error.message); }
+      }
+      if (userDeleteButton && confirm("Foydalanuvchi oʻchirilsinmi?")) {
+        try {
+          await api(`/api/admin/users/${userDeleteButton.dataset.deleteUser}`, { method: "DELETE", body: "{}" });
+          await load();
+        } catch (error) { alert(error.message); }
+      }
+      if (!event.target.closest(".topbar-control,.options-wrap")) closeDropdowns();
+      if (event.target.matches("[data-close-modal]")) event.target.closest(".modal").classList.remove("open");
+      if (event.target.classList.contains("modal")) event.target.classList.remove("open");
+    });
+
+    function exportRecipes() {
+      const rows = [
+        ["Nomi", "Kategoriya", "Daqiqa", "Tavsif"],
+        ...(window.__recipes || []).map(recipe => [recipe.name, recipe.category, recipe.minutes, recipe.description])
+      ];
+      const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+      link.download = "mazali-retseptlar.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    }
+
+    document.getElementById("settings-fab").addEventListener("click", () => {
+      const panel = document.getElementById("settings-panel");
+      panel.hidden = !panel.hidden;
+      document.getElementById("settings-fab").setAttribute("aria-expanded", String(!panel.hidden));
+    });
+
+    document.getElementById("dark-mode-toggle").addEventListener("change", event => {
+      document.body.classList.toggle("dark-dashboard", event.target.checked);
+      localStorage.setItem("mazali.admin.dark", String(event.target.checked));
+    });
+    document.getElementById("compact-mode-toggle").addEventListener("change", event => {
+      document.body.classList.toggle("compact-dashboard", event.target.checked);
+      localStorage.setItem("mazali.admin.compact", String(event.target.checked));
+    });
+
+    document.getElementById("dark-mode-toggle").checked = localStorage.getItem("mazali.admin.dark") === "true";
+    document.getElementById("compact-mode-toggle").checked = localStorage.getItem("mazali.admin.compact") === "true";
+    document.body.classList.toggle("dark-dashboard", document.getElementById("dark-mode-toggle").checked);
+    document.body.classList.toggle("compact-dashboard", document.getElementById("compact-mode-toggle").checked);
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".topbar-control,.options-wrap")) closeDropdowns();
+      if (!event.target.closest("#settings-panel,#settings-fab") && !document.getElementById("settings-panel").hidden) {
+        document.getElementById("settings-panel").hidden = true;
+        document.getElementById("settings-fab").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    load().catch(error => {
+      const message = document.createElement("p");
+      message.className = "empty-chart";
+      message.textContent = error.message;
+      document.querySelector(".admin-main").prepend(message);
+    });
+  </script>
+</body>
+</html>

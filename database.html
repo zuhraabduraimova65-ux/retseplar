@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAZALI — SQLite maʼlumotlar bazasi</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Arial, sans-serif; background: #f4f7f8; color: #17364a; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px; }
+    h1 { margin: 0 0 6px; }
+    .subtitle { margin: 0 0 24px; color: #71818a; }
+    section { margin-bottom: 24px; border: 1px solid #dde7ea; border-radius: 10px; background: #fff; overflow: hidden; }
+    h2 { margin: 0; padding: 14px 16px; border-bottom: 1px solid #e9eff1; font-size: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #edf1f2; text-align: left; white-space: nowrap; }
+    th { background: #f7fafb; color: #557181; }
+    tr:last-child td { border-bottom: 0; }
+    .error { padding: 16px; color: #a33; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MAZALI maʼlumotlar bazasi</h1>
+    <p class="subtitle">SQLite — foydalanuvchilar, retseptlar va saqlangan retseptlar</p>
+    <section>
+      <h2>Foydalanuvchilar</h2>
+      <div class="table-wrap" id="users"></div>
+    </section>
+    <section>
+      <h2>Retseptlar</h2>
+      <div class="table-wrap" id="recipes"></div>
+    </section>
+    <section>
+      <h2>Saqlangan retseptlar</h2>
+      <div class="table-wrap" id="saved"></div>
+    </section>
+  </main>
+  <script>
+    function table(container, rows) {
+      if (!rows.length) {
+        container.textContent = "Maʼlumot yoʻq.";
+        return;
+      }
+      const tableElement = document.createElement("table");
+      const thead = tableElement.createTHead();
+      const headerRow = thead.insertRow();
+      Object.keys(rows[0]).forEach(key => {
+        const th = document.createElement("th");
+        th.textContent = key;
+        headerRow.appendChild(th);
+      });
+      const tbody = tableElement.createTBody();
+      rows.forEach(row => {
+        const tr = tbody.insertRow();
+        Object.values(row).forEach(value => {
+          const td = tr.insertCell();
+          td.textContent = value == null ? "" : value;
+        });
+      });
+      container.replaceChildren(tableElement);
+    }
+
+    fetch("/api/database")
+      .then(response => {
+        if (!response.ok) throw new Error("Bazani o‘qib bo‘lmadi.");
+        return response.json();
+      })
+      .then(data => {
+        table(document.getElementById("users"), data.users);
+        table(document.getElementById("recipes"), data.recipes);
+        table(document.getElementById("saved"), data.saved);
+      })
+      .catch(error => {
+        document.querySelector("main").innerHTML =
+          `<p class="error">${error.message}</p>`;
+      });
+  </script>
+</body>
+</html>

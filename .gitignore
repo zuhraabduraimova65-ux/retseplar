@@ -1,0 +1,5 @@
+node_modules/
+mazali.db
+mazali.db-shm
+mazali.db-wal
+.env
