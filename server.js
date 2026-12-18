@@ -56,14 +56,16 @@ if (!recipeColumns.some(column => column.name === "created_at")) {
 }
 
 const adminEmail = (process.env.ADMIN_EMAIL || "admin@mazali.uz").trim().toLowerCase();
-const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+const adminUsername = (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || "admin";
 const existingAdmin = db.prepare("SELECT id FROM users WHERE email = ?").get(adminEmail);
 if (!existingAdmin) {
   db.prepare(
     "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')"
   ).run("Administrator", adminEmail, hashPassword(adminPassword));
 } else {
-  db.prepare("UPDATE users SET role = 'admin' WHERE email = ?").run(adminEmail);
+  db.prepare("UPDATE users SET role = 'admin', password_hash = ? WHERE email = ?")
+    .run(hashPassword(adminPassword), adminEmail);
 }
 
 const seedRecipes = db.prepare(
@@ -171,7 +173,16 @@ function requireLocalAdmin(request, response) {
     sendJson(response, 403, { error: "Admin panel faqat shu kompyuterdan ochiladi." });
     return null;
   }
-  return { id: 0 };
+  const user = getUser(request);
+  if (!user) {
+    sendJson(response, 401, { error: "Admin panelga kirish uchun tizimga kiring." });
+    return null;
+  }
+  if (user.role !== "admin") {
+    sendJson(response, 403, { error: "Admin huquqi talab qilinadi." });
+    return null;
+  }
+  return user;
 }
 
 function createSession(response, userId) {
@@ -194,6 +205,27 @@ function clearSession(request, response) {
 
 async function handleApi(request, response, pathname) {
   if (pathname.startsWith("/api/admin/")) {
+    if (request.method === "POST" && pathname === "/api/admin/login") {
+      const address = request.socket.remoteAddress;
+      const isLoopback = address === "127.0.0.1"
+        || address === "::1"
+        || address === "::ffff:127.0.0.1";
+      if (!isLoopback) return sendJson(response, 403, { error: "Admin panel faqat shu kompyuterdan ochiladi." });
+
+      const data = await readJson(request);
+      const username = String(data.username || "").trim().toLowerCase();
+      const password = String(data.password || "");
+      const admin = db.prepare("SELECT id, name, email, password_hash, role FROM users WHERE email = ?")
+        .get(adminEmail);
+      if (username !== adminUsername || !admin || !verifyPassword(password, admin.password_hash)) {
+        return sendJson(response, 401, { error: "Login yoki parol noto‘g‘ri." });
+      }
+
+      const user = { id: admin.id, name: admin.name, email: admin.email, role: admin.role };
+      const token = createSession(response, user.id);
+      return sendJson(response, 200, { user, token });
+    }
+
     const admin = requireLocalAdmin(request, response);
     if (!admin) return;
 
